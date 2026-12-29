@@ -91,6 +91,17 @@ suite('scoped', function() {
       }, done);
     });
 
+    test('editing a scoped text node in place', async function() {
+      var s = scoped(':scope { background-color: red; }');
+      holder.appendChild(s);
+      await Promise.resolve();
+
+      s.firstChild.data = ':scope { background-color: blue; }';
+      await Promise.resolve();
+      assert.equal(getComputedStyle(holder).backgroundColor, 'rgb(0, 0, 255)');
+      assert.notEqual(getComputedStyle(document.documentElement).backgroundColor, 'rgb(0, 0, 255)');
+    });
+
     test('invalid :scope', function(done) {
       var s = scoped('div :scope { background: red; }');
       holder.appendChild(s);
