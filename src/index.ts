@@ -481,8 +481,9 @@ const mo = new MutationObserver((records) => {
   };
 
   records.forEach((record) => {
-    if (record.target instanceof HTMLStyleElement) {
-      changes.add(record.target);
+    const target = record.type === 'characterData' ? record.target.parentNode : record.target;
+    if (target instanceof HTMLStyleElement) {
+      changes.add(target);
     } else {
       iterate(record.addedNodes);
       iterate(record.removedNodes);
@@ -508,7 +509,7 @@ export function setup() {
   }
 
   // nb. watch for attributeFilter: ['scoped'] to detect a CSS rule changing at runtime
-  const options = {childList: true, subtree: true, attributes: true, attributeFilter: ['scoped']};
+  const options = {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['scoped']};
   mo.observe(document, options);
   const collection = document.body.getElementsByTagName('style');
   for (let i = 0; i < collection.length; ++i) {
